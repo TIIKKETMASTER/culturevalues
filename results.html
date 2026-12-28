@@ -11,7 +11,7 @@
 
     <link href="https://fonts.googleapis.com/css?family=Montserrat:300,400,700|Roboto:400,700" rel="stylesheet">
     <link href='style.css' rel='stylesheet' type='text/css'>
-    <title>SapplyValues Results</title>
+    <title>CulturalCompass Results</title>
     <link rel="icon" type="x-icon" href="icon.png">
     <link rel="shortcut icon" type="x-icon" href="icon.png">
     <meta charset="utf-8">
@@ -19,29 +19,33 @@
     </head>
     
     <body>
-    <h1 class="title">SapplyValues</h1>
+    <h1 class="title">CulturalCompass</h1>
     <svg id="svgHeader" style="width: 100%;" viewBox="0 0 112 19">
-        <text x="50%" y="15" class="svgHeader">SapplyValues</text>
+        <text x="50%" y="15" class="svgHeader">CulturalCompass</text>
     </svg>
     <hr>
     
-	<h1 class="title">Results</h1></br>
-    <p style="text-align:center;margin:-2px auto">If you like this site, <a href="https://ko-fi.com/sunkdatadiver">consider chucking me a few bucks</a> :)))</p></br>
+	<h2 class="title">Results</h2></br>
+    <p style="text-align:center;margin:-2px auto">If you like this site or have questions, <a href="https://discordapp.com/users/1468050006215753728">consider friending me on Discord.</a></p></br>
     <svg id="svgHeader" style="width: 100%;" viewBox="0 0 112 19">
 		<text x="50%" y="15" class="svgHeader">Results</text>
 	</svg>
     
     <img src="" id="banner"></canvas></br>
-    <p style="text-align:center;margin:-2px auto">Hint: you can download this image directly. No need to screenshot!</p></br>
+    <p style="text-align:center;margin:-8px auto">right click the fuckin thing</p></br>
+    <h2>Overall: <span id="overall_label"></span></h2>
+    <h2 class="title">More Stuff</h2></br></br>
+    <img src="" id="banner2"></canvas></br>
+    
     <button class="button" onclick="location.href='index.html';" style="background-color: #2196f3;">Back</button> <br>
 	
     
     <script>
         const urlParams = new URLSearchParams(window.location.search);
-        x_axis  = parseFloat(urlParams.get("right"))
-        y_axis  = parseFloat(urlParams.get("auth"))
-        z_axis  = parseFloat(urlParams.get("prog"))
-    
+        x_axis  = parseFloat(urlParams.get("b1"))
+        y_axis  = parseFloat(urlParams.get("b2"))
+        z_axis  = parseFloat(urlParams.get("b3"))
+
         window.onload = function() {
             var background = new Image();
             background.onload = function() {
@@ -71,17 +75,97 @@
                 ctx.font="50px Montserrat"
                 ctx.textAlign="center"
                 ctx.fillStyle="#222222"
-                ctx.fillText("Left / Right Axis (x): " + x_axis, 725, 1375)
-                ctx.fillText("Auth / Lib Axis (y): " + y_axis, 725, 1450)
-                ctx.fillText("Prog / Con Axis (z): " + z_axis, 725, 1525)
+                ctx.fillText("Tolerant / Conventional Axis (x): " + x_axis, 725, 1375)
+                ctx.fillText("Martial / Puritan Axis (y): " + y_axis, 725, 1450)
+                ctx.fillText("Modernist / Romantic Axis (z): " + z_axis, 725, 1525)
                 ctx.textAlign="right"
                 ctx.font="60px Montserrat"
-                ctx.fillText("SapplyValues.github.io", 1820, 1560)
+                ctx.fillText("CulturalCompass.github.io", 1820, 1560)
+                /*ctx.fillText("Overall: " + overall, 725, 1600)
+                ctx.fillStyle = label_color;
+                ctx.fillText(label_text, 725, 1600);*/
     
                 document.getElementById("banner").src = c.toDataURL();
             }
-            background.src = "./compass.png";
+            background.src = "assets/compass.png";
         }
+            
+            var background = new Image();
+            background.onload = function() {
+                var c = document.createElement("canvas");
+                c.width = 1001;
+                c.height = 1001;
+                var ctx = c.getContext("2d");
+                ctx.fillStyle = "#323232"
+                ctx.fillRect(0, 0, 1001, 1001);
+                ctx.drawImage(background, 0, 0);
+    
+                var dot = c.getContext("2d");
+                dot.beginPath();
+                dot.arc(0 + (1003 * (x_axis+10)/20), 1002 - (1002 * (y_axis + 10)/20), 25, 0, 2 * Math.PI);
+                dot.fillStyle = 'red';
+                dot.fill();
+                dot.stroke();
+    
+                document.getElementById("banner2").src = c.toDataURL();
+            }
+        
+            background.src = "assets/culturecompassmatches.png";
+        // axis weights
+        var x_weight = 1.0;
+        var y_weight = 0.70;
+        var z_weight = 0.35;
+        //flip z so progressive is positive
+        var z_flipped = -z_axis;
+
+        // Add up each axis multiplied by its weight.
+        var weighted_total = (x_axis * x_weight) + (y_axis * y_weight) + (z_flipped * z_weight);
+
+        // Divide by the sum of the weights so the result stays on the same
+        // -10 to +10 scale as the individual axes.
+        var total_weight = x_weight + y_weight + z_weight; // 2.05
+        var overall = weighted_total / total_weight;
+
+        // Round to 2 decimal places so it looks clean
+        overall = Math.round(overall * 100) / 100;
+
+        // Show it on the page
+
+        var label_text = "";
+        var label_color = "";
+
+        if (overall < -7) {
+    label_text = "Extremely Left-Wing";
+    label_color = "#2e642c";
+} else if (overall < -4 && overall >= -7) {
+    label_text = "Left-Wing";
+    label_color = "#2e642c";
+} else if (overall < -1 && overall >= -4) {
+    label_text = "Left-Leaning";
+    label_color = "#2e642c";
+} else if (overall >= -1 && overall <= 1) {
+    // Middle band: anything from -1 to 1 counts as centrist
+    label_text = "Centrist";
+    label_color = "#8d8d8d";
+} else if (overall <= 4 && overall > 1) {
+    label_text = "Right-Leaning";
+    label_color = "#c83636";
+} else if (overall <= 7 && overall > 4) {
+    label_text = "Right-Wing";
+    label_color = "#c83636";
+} else {
+    // Anything above 7 ends up here
+    label_text = "Extremely Right-Wing";
+    label_color = "#c83636";
+}
+
+        var label_element = document.getElementById("overall_label");
+        label_element.textContent = label_text;
+        label_element.style.color = label_color;
+
+        var label_text = "";
+var label_color = "";
+
         </script>
     </body>
     
